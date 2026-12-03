@@ -1,0 +1,1 @@
+{"valid": true, "level": "A", "milestone": "L3", "score": 1.533854377386614, "objective": 1.533854377386614, "improves_record": true, "message": "Verified exact continuous certificate: shells=98, channels=16, intervals=1243, rectangles=702585, monotone=53384, curvature_leaves=297429; certified C_LO <= 1.5338543774 strictly improves record 1.53417336"}
