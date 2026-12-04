@@ -17,3 +17,9 @@ python -I ../Physics-Commons-Official/tasks/PC-000591/tests/run_check.py
 ```
 
 For a separate rational check of the reported decimal, run `python audit_objective.py submission/certificate.json`. It computes the energy and the integral from the submitted arrays and rounds the upper bound outward. The full checker above also verifies the continuum inequalities.
+
+## Runtime revision requested on issue #151
+
+The unchanged 98-shell certificate completed in **147.80 seconds** with the proposed eight-process verifier. The full JSON verdict is identical to the recorded official-verifier verdict. See [patch and replay instructions](optimization/README.md) and [measured output](optimization/timing.json). Maintainer review and adoption of the execution patch are pending.
+
+The [redacted construction trajectory](trajectory/README.md) links timestamped, task-specific tool calls and their observed outputs from the original AI-assisted construction.

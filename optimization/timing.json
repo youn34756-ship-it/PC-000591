@@ -1,0 +1,11 @@
+{
+  "exit_code": 0,
+  "stdout": "{\"valid\": true, \"level\": \"A\", \"milestone\": \"L3\", \"score\": 1.533854377386614, \"objective\": 1.533854377386614, \"improves_record\": true, \"message\": \"Verified exact continuous certificate: shells=98, channels=16, intervals=1243, rectangles=702585, monotone=53384, curvature_leaves=297429; certified C_LO <= 1.5338543774 strictly improves record 1.53417336\"}\n",
+  "stderr": "",
+  "wall_seconds": 147.79730297399965,
+  "budget_seconds": 180,
+  "python": "3.10.12 (main, Aug 31 2026, 10:18:17) [GCC 11.4.0]",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "certificate_sha256": "c1ea57af6a5406b43590e24a5c5b0c16f53ca9b371e8635b7c3437847ddcdacf",
+  "optimized_verifier_sha256": "61321efafa8d1a5ccd0437dec8cf3221da6924ff3375bfc57b3ff8518aec72b3"
+}

@@ -1,0 +1,68 @@
+[
+  {
+    "case": "valid",
+    "identical": true,
+    "original": {
+      "valid": true,
+      "level": "A",
+      "milestone": "L1",
+      "score": 1.9102868456196636,
+      "objective": 1.9102868456196636,
+      "improves_record": false,
+      "message": "Verified exact continuous certificate: shells=14, channels=5, intervals=346, rectangles=16266, monotone=1597, curvature_leaves=6459; certified C_LO <= 1.9102868456 (record is 1.53417336)"
+    },
+    "optimized": {
+      "valid": true,
+      "level": "A",
+      "milestone": "L1",
+      "score": 1.9102868456196636,
+      "objective": 1.9102868456196636,
+      "improves_record": false,
+      "message": "Verified exact continuous certificate: shells=14, channels=5, intervals=346, rectangles=16266, monotone=1597, curvature_leaves=6459; certified C_LO <= 1.9102868456 (record is 1.53417336)"
+    }
+  },
+  {
+    "case": "bad-origin",
+    "identical": true,
+    "original": {
+      "valid": false,
+      "level": null,
+      "milestone": "L0",
+      "score": null,
+      "objective": null,
+      "improves_record": false,
+      "message": "All allocation values must be positive integers <= 1000000000000000000000000"
+    },
+    "optimized": {
+      "valid": false,
+      "level": null,
+      "milestone": "L0",
+      "score": null,
+      "objective": null,
+      "improves_record": false,
+      "message": "All allocation values must be positive integers <= 1000000000000000000000000"
+    }
+  },
+  {
+    "case": "bad-middle",
+    "identical": false,
+    "original": {
+      "valid": false,
+      "level": null,
+      "milestone": "L0",
+      "score": null,
+      "objective": null,
+      "improves_record": false,
+      "message": "Domain inequality failed in curvature cell (154, 173) at corner (154, 173)"
+    },
+    "optimized": {
+      "valid": false,
+      "level": null,
+      "milestone": "L0",
+      "score": null,
+      "objective": null,
+      "improves_record": false,
+      "message": "Domain inequality failed in curvature cell (85, 172) at corner (85, 173)"
+    }
+  }
+]

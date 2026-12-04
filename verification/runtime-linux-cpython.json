@@ -1,0 +1,12 @@
+{
+  "python": "3.10.12 (main, Aug 31 2026, 10:18:17) [GCC 11.4.0]",
+  "implementation": "CPython",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "logical_cpus": 8,
+  "certificate_sha256": "c1ea57af6a5406b43590e24a5c5b0c16f53ca9b371e8635b7c3437847ddcdacf",
+  "verifier_sha256": "ac6a27571810ec5bfd4722977f6c2629e2da2fe1f5e180ec68bdf887a5281eaa",
+  "budget_seconds": 180,
+  "jit_parameters": null,
+  "timeout": true,
+  "wall_seconds": 180.11104227600026
+}

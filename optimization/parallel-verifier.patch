@@ -1,0 +1,129 @@
+--- official/check.py
++++ optimized/check.py
+@@ -11,8 +11,17 @@
+ from functools import lru_cache
+ import json
+ import math
++import multiprocessing
+ import os
+ import sys
++
++# Workers inherit the validated certificate and exact arithmetic closures via fork.
++_BLOCK_CHECKER = None
++
++
++def _check_inherited_block(block):
++    return _BLOCK_CHECKER(block)
++
+ 
+ MAX_FILE_BYTES = 15_000_000
+ MAX_SHELLS = 500
+@@ -527,37 +536,78 @@
+ 
+     # Adaptive branch-and-bound verification over [L_0, L_n]^2 (using symmetry u <= v).
+     n = len(edges) - 1
+-    pending = [(0, n, 0, n)]
+-    checked = 0
+-    accepted = 0
+-    leaves = 0
+-
+-    while pending:
+-        l, h, s, t = pending.pop()
+-        if l >= t:
+-            continue
+-        checked += 1
+-        if checked > MAX_RECTANGLES:
+-            return (
+-                False,
+-                None,
+-                f"Subdivision exceeded MAX_RECTANGLES ({MAX_RECTANGLES}); refine grid or allocation margin",
+-            )
+-        b, d = edges[h], edges[t]
+-        ku = pos_node(l, s) - neg_node(h, t)
+-        if lhs_sufficient(min_G_range(l, h), min_G_range(s, t), b, d, 2 * ku, ks):
+-            accepted += 1
+-        elif h - l == 1 and t - s == 1:
+-            ok_leaf, leaf_msg = check_leaf(l, s)
+-            if not ok_leaf:
+-                return False, None, leaf_msg
+-            leaves += 1
+-        elif h - l >= t - s:
+-            mid = (l + h) // 2
+-            pending.extend([(l, mid, s, t), (mid, h, s, t)])
++    def check_block(block):
++        pending = [block]
++        checked = accepted = leaves = 0
++        while pending:
++            l, h, s, t = pending.pop()
++            if l >= t:
++                continue
++            checked += 1
++            if checked > MAX_RECTANGLES:
++                return False, checked, accepted, leaves, f"Subdivision exceeded MAX_RECTANGLES ({MAX_RECTANGLES}); refine grid or allocation margin"
++            b, d = edges[h], edges[t]
++            ku = pos_node(l, s) - neg_node(h, t)
++            if lhs_sufficient(min_G_range(l, h), min_G_range(s, t), b, d, 2 * ku, ks):
++                accepted += 1
++            elif h - l == 1 and t - s == 1:
++                ok_leaf, leaf_msg = check_leaf(l, s)
++                if not ok_leaf:
++                    return False, checked, accepted, leaves, leaf_msg
++                leaves += 1
++            elif h - l >= t - s:
++                mid = (l + h) // 2
++                pending.extend([(l, mid, s, t), (mid, h, s, t)])
++            else:
++                mid = (s + t) // 2
++                pending.extend([(l, h, s, mid), (l, h, mid, t)])
++        return True, checked, accepted, leaves, ""
++
++    # Process the first five tree levels identically, then distribute the
++    # surviving disjoint blocks. Traversal order changes, proof tests do not.
++    frontier = [(0, n, 0, n)]
++    checked = accepted = leaves = 0
++    for _ in range(5):
++        following = []
++        for l, h, s, t in frontier:
++            if l >= t:
++                continue
++            checked += 1
++            b, d = edges[h], edges[t]
++            ku = pos_node(l, s) - neg_node(h, t)
++            if lhs_sufficient(min_G_range(l, h), min_G_range(s, t), b, d, 2 * ku, ks):
++                accepted += 1
++            elif h - l == 1 and t - s == 1:
++                ok_leaf, leaf_msg = check_leaf(l, s)
++                if not ok_leaf:
++                    return False, None, leaf_msg
++                leaves += 1
++            elif h - l >= t - s:
++                mid = (l + h) // 2
++                following.extend([(l, mid, s, t), (mid, h, s, t)])
++            else:
++                mid = (s + t) // 2
++                following.extend([(l, h, s, mid), (l, h, mid, t)])
++        frontier = following
++
++    if frontier:
++        if "fork" in multiprocessing.get_all_start_methods():
++            global _BLOCK_CHECKER
++            _BLOCK_CHECKER = check_block
++            context = multiprocessing.get_context("fork")
++            with context.Pool(min(8, os.cpu_count() or 1, len(frontier))) as pool:
++                results = pool.map(_check_inherited_block, frontier)
++            _BLOCK_CHECKER = None
+         else:
+-            mid = (s + t) // 2
+-            pending.extend([(l, h, s, mid), (l, h, mid, t)])
++            results = list(map(check_block, frontier))
++        for valid_block, count, monotone, curvature, message in results:
++            if not valid_block:
++                return False, None, message
++            checked += count
++            accepted += monotone
++            leaves += curvature
++    if checked > MAX_RECTANGLES:
++        return False, None, f"Subdivision exceeded MAX_RECTANGLES ({MAX_RECTANGLES}); refine grid or allocation margin"
+ 
+     # Recompute exact rational upper bound on A = int_0^inf h(u)/u^2 du, self-energy D(mu, mu), and C_LO^3.
+     middle_num = sum(
